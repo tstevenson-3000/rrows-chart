@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATO 2022–23 Tax Revenue</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: #FAFAF8;
+    color: #1C1917;
+    padding: 0;
+  }
+
+  .chart-card {
+    background: #FFFFFF;
+    border: 1px solid #E2DDD6;
+    border-radius: 8px;
+    padding: 28px 28px 22px;
+    max-width: 760px;
+    margin: 0 auto;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .header {
+    border-left: 3px solid #B45309;
+    padding-left: 14px;
+    margin-bottom: 24px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #78716C;
+    margin-bottom: 5px;
+  }
+
+  .headline {
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 600;
+    color: #1C1917;
+    line-height: 1.15;
+  }
+
+  .subhead {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #B45309;
+    margin-top: 6px;
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 560px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .donut-wrap { max-width: 200px; margin: 0 auto; }
+  }
+
+  .donut-wrap {
+    position: relative;
+  }
+
+  .donut-centre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .donut-total {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1C1917;
+    line-height: 1;
+  }
+
+  .donut-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: #78716C;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 3px;
+  }
+
+  .bars {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding-top: 4px;
+  }
+
+  .bar-row {
+    transition: opacity 0.15s;
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+
+  .bar-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #44403C;
+    font-weight: 500;
+  }
+
+  .bar-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #78716C;
+  }
+
+  .bar-track {
+    height: 6px;
+    background: #F0EDE8;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .insight-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 22px;
+    border-top: 1px solid #E2DDD6;
+    padding-top: 18px;
+  }
+
+  @media (max-width: 500px) {
+    .insight-strip { grid-template-columns: 1fr; }
+  }
+
+  .insight-card {
+    background: #FAFAF8;
+    border: 1px solid #E2DDD6;
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+
+  .insight-fig {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .insight-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #78716C;
+    margin-top: 3px;
+  }
+
+  .insight-note {
+    font-size: 11px;
+    color: #78716C;
+    margin-top: 5px;
+    line-height: 1.4;
+    font-style: italic;
+  }
+
+  .source-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: #A8A29E;
+    text-align: right;
+    margin-top: 14px;
+  }
+
+  .source-line a { color: inherit; text-decoration: none; }
+  .source-line a:hover { color: #B45309; }
+
+  /* Tooltip */
+  .ct-tooltip {
+    position: fixed;
+    background: #FFFFFF;
+    border: 1px solid #D6D0C8;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #1C1917;
+    pointer-events: none;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    display: none;
+    z-index: 100;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="chart-card">
+
+  <div class="header">
+    <div class="eyebrow">Australian Taxation Office · 2022–23 Taxation Statistics</div>
+    <h2 class="headline">Share of Total Tax Revenue</h2>
+    <div class="subhead">Total collected: $577.4 billion</div>
+  </div>
+
+  <div class="main-grid">
+
+    <div class="donut-wrap">
+      <canvas id="donut" width="220" height="220"></canvas>
+      <div class="donut-centre">
+        <div class="donut-total">$577.4B</div>
+        <div class="donut-label">Total</div>
+      </div>
+    </div>
+
+    <div class="bars" id="bars"></div>
+
+  </div>
+
+  <div class="insight-strip">
+    <div class="insight-card">
+      <div class="insight-fig" style="color:#B45309">51.6%</div>
+      <div class="insight-title">Individuals dominate</div>
+      <div class="insight-note">Half of all revenue comes from wage earners</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-fig" style="color:#C2410C">24.2%</div>
+      <div class="insight-title">Company tax</div>
+      <div class="insight-note">Up 9.2% on 2021–22; mining industry paid 39%</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-fig" style="color:#2563EB">14.9%</div>
+      <div class="insight-title">Consumption taxes</div>
+      <div class="insight-note">GST + Excise combined share of the total</div>
+    </div>
+  </div>
+
+  <div class="source-line">
+    Source: <a href="https://www.ato.gov.au/media-centre/2022-23-taxation-statistics-released" target="_blank">ato.gov.au/media-centre/2022-23-taxation-statistics-released</a>
+  </div>
+
+</div>
+
+<div class="ct-tooltip" id="tooltip"></div>
+
+<script>
+const data = [
+  { name: "Individual Income Tax", pct: 51.6, amount: 298.0,  color: "#B45309" },
+  { name: "Companies",             pct: 24.2, amount: 140.0,  color: "#C2410C" },
+  { name: "GST",                   pct: 14.2, amount: 81.7,   color: "#2563EB" },
+  { name: "Excise",                pct: 4.4,  amount: 25.4,   color: "#16A34A" },
+  { name: "Super Funds",           pct: 4.2,  amount: 24.0,   color: "#7C3AED" },
+  { name: "PRRT, LCT & WET",       pct: 0.7,  amount: 4.2,    color: "#0891B2" },
+  { name: "FBT",                   pct: 0.7,  amount: 4.1,    color: "#9D174D" },
+];
+
+// Build bar rows
+const barsEl = document.getElementById('bars');
+data.forEach((d, i) => {
+  barsEl.innerHTML += `
+    <div class="bar-row" id="bar-${i}">
+      <div class="bar-meta">
+        <span class="bar-name" style="color:${d.color}">${d.name}</span>
+        <span class="bar-value">$${d.amount}B &nbsp;${d.pct}%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${d.pct}%; background:${d.color}"></div>
+      </div>
+    </div>
+  `;
+});
+
+// Donut chart
+const ctx = document.getElementById('donut').getContext('2d');
+const donut = new Chart(ctx, {
+  type: 'doughnut',
+  data: {
+    labels: data.map(d => d.name),
+    datasets: [{
+      data: data.map(d => d.pct),
+      backgroundColor: data.map(d => d.color),
+      borderColor: '#FFFFFF',
+      borderWidth: 2,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    cutout: '62%',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        enabled: false,
+        external: function(context) {
+          const tip = document.getElementById('tooltip');
+          if (context.tooltip.opacity === 0) { tip.style.display = 'none'; return; }
+          const idx = context.tooltip.dataPoints[0].dataIndex;
+          const d = data[idx];
+          tip.innerHTML = `<span style="color:${d.color};font-weight:600">${d.name}</span><br>$${d.amount}B &nbsp;·&nbsp; ${d.pct}%`;
+          tip.style.display = 'block';
+          tip.style.left = (context.tooltip.caretX + 12) + 'px';
+          tip.style.top  = (context.tooltip.caretY - 10) + 'px';
+        }
+      }
+    },
+    animation: { animateRotate: true, duration: 900 },
+    onHover: function(evt, elements) {
+      // Sync bar highlight
+      data.forEach((_, i) => {
+        const row = document.getElementById('bar-' + i);
+        if (!row) return;
+        row.style.opacity = elements.length === 0 ? '1'
+          : elements[0].index === i ? '1' : '0.35';
+      });
+    }
+  }
+});
+</script>
+</body>
+</html>
