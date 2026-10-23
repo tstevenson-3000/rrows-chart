@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Australia as the 51st state</title>
+<style>
+:root{--bg:#ffffff;--card:#ffffff;--ink:#0b0b0b;--sub:#52514e;--muted:#898781;--line:#e1e0d9;--strong:#c3c2b7;--good:#2f7d1f;--warn:#9a6205;--bad:#b3261e}
+html,body{margin:0;padding:0;background:var(--bg);overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+.card{max-width:640px;margin:0 auto;padding:20px 16px 16px;border:1px solid var(--line);border-radius:12px;box-sizing:border-box}
+h1{font-size:24px;font-weight:600;margin:0;line-height:1.2}
+.sub{font-size:15px;color:var(--sub);margin:4px 0 14px}
+.head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding-bottom:6px;border-bottom:2px solid var(--strong);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.r{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g{color:var(--good)}.a{color:var(--warn)}.b{color:var(--bad)}
+.grp{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:16px 0 4px;border-bottom:1px solid var(--strong)}
+.take{font-size:14px;color:var(--sub);margin:12px 0 6px;line-height:1.5}
+.src{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>If Australia were a US state</h1>
+<p class="sub">Where it would rank among the 50 states (51 entries)</p>
+<div class="head"><span>Metric</span><span>Rank</span></div>
+<div id="rows"></div>
+<p class="take">Poorer than most states in cash. Fairer, safer and longer-lived than all of them.</p>
+<p class="src">~ estimate or proxy. GDP per capita at PPP (IMF, 2025) vs BEA state GDP. Median income: OECD equivalised household disposable income (PPP) mapped onto Census state medians; excludes superannuation and public health spending. Debt: general government gross, with each state allocated its per-head share of federal debt. Inequality: Gini of household income. Before tax compares ABS gross household income (2019-20) with Census ACS state figures (2019); after tax uses the OECD disposable income Gini, which is not published by state. Poverty: US Census Supplemental Poverty Measure by state (2023-25); Australia estimated by scaling the US national SPM rate by the ratio of OECD relative poverty rates (below 50% of median income: Australia 12.6%, US 18%). Student performance blends PISA 2022 and TIMSS 2023 against state NAEP spread. Sources: ABS, AIC, AIHW, BITRE, Penington Institute, Fair Work Commission, IMF, OECD, UNDP, IEA, Global Carbon Project, CDC, IIHS, KFF, BEA, US Census Bureau, EIA, Prison Policy Initiative. Data 2023 to 2026. rrows.net</p>
+</div>
+<script>
+var g=[["",[["Life expectancy","1st","g"]]],
+["Deaths",[["Lowest homicide rate","1st","g"],["Lowest gun deaths","1st","g"],["Lowest road deaths","1st","g"],["Lowest drug deaths","2nd","g"]]],
+["Health",[["Healthcare coverage","1st","g"],["Lowest obesity","~20th","a"]]],
+["Society",[["Lowest prisoner population","1st","g"],["Paid parental leave","1st","g"],["Statutory paid holiday","1st","g"],["Human development index","~3rd","g"],["Student performance","~12th","g"],["Lowest CO\u2082 per capita","~26th","a"]]],
+["Economy",[["Minimum wage","1st","g"],["Lowest government debt / GDP","1st","g"],["Lowest income inequality (after tax)","~1st","g"],["Lowest income inequality (before tax)","~4th","g"],["Lowest poverty rate","~13th","g"],["GDP per capita (PPP)","43rd","b"],["Median disposable income (PPP)","~45th","b"]]]];
+document.getElementById("rows").innerHTML=g.map(function(x){return (x[0]?'<div class="grp">'+x[0]+'</div>':'')+x[1].map(function(r){return '<div class="row"><span>'+r[0]+'</span><span class="r '+r[2]+'">'+r[1]+'</span></div>';}).join("");}).join("");
+</script>
+</body>
+</html>
